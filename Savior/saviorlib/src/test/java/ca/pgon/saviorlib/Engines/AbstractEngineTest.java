@@ -1,13 +1,13 @@
 package ca.pgon.saviorlib.Engines;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import ca.pgon.saviorlib.TestTools;
 import ca.pgon.saviorlib.FileSystems.FileEntry;
@@ -47,9 +47,9 @@ public class AbstractEngineTest {
             checkValidEngine();
             processDirectory(null);
             
-            assertEquals("Not the right amount of added", 1, addCount);
-            assertEquals("Not the right amount of deleted", 1, deleteCount);
-            assertEquals("Not the right amount of modified", 5, modifiedCount);
+            assertEquals(1, addCount, "Not the right amount of added");
+            assertEquals(1, deleteCount, "Not the right amount of deleted");
+            assertEquals(5, modifiedCount, "Not the right amount of modified");
         }
     };
     

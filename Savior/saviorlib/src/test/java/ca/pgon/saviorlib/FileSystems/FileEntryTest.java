@@ -1,18 +1,18 @@
 package ca.pgon.saviorlib.FileSystems;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class FileEntryTest {
     private List<FileEntry> expected = new ArrayList<FileEntry>();
     
-    @Before
+    @BeforeEach
     public void setUp() {
         expected.clear();
         expected.add(FileSystemTools.createFileEntry(false, "first dir/sub_dir", "entry-1", 1000, 1000));
@@ -43,7 +43,7 @@ public class FileEntryTest {
     private void compareLists(List<FileEntry> expected, List<FileEntry> actual) {
         assertEquals(expected.size(), actual.size());
         for (int i=0; i<expected.size(); ++i) {
-            assertEquals("Problem with number: " + i, expected.get(i), actual.get(i));
+            assertEquals(expected.get(i), actual.get(i), "Problem with number: " + i);
         }
     }
 }

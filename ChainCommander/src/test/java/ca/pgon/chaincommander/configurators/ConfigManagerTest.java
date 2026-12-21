@@ -3,8 +3,8 @@ package ca.pgon.chaincommander.configurators;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import ca.pgon.chaincommander.modes.ModeConstants;
 
@@ -21,7 +21,7 @@ public class ConfigManagerTest {
     @Test
     public void testValidateAllConfiguredNone() {
         Map<String, String> configMap = new HashMap<>();
-        Assert.assertFalse(ConfigManager.validateAllConfigured(configMap));
+        Assertions.assertFalse(ConfigManager.validateAllConfigured(configMap));
     }
 
     /**
@@ -32,7 +32,7 @@ public class ConfigManagerTest {
         Map<String, String> configMap = new HashMap<>();
         configMap.put(ConfigManager.MODE, ModeConstants.MASTER);
         configMap.put(ConfigManager.PORT, "1234");
-        Assert.assertTrue(ConfigManager.validateAllConfigured(configMap));
+        Assertions.assertTrue(ConfigManager.validateAllConfigured(configMap));
     }
 
     /**
@@ -43,7 +43,7 @@ public class ConfigManagerTest {
         Map<String, String> configMap = new HashMap<>();
         configMap.put(ConfigManager.MODE, ModeConstants.SLAVE);
         configMap.put(ConfigManager.PORT, "1234");
-        Assert.assertFalse(ConfigManager.validateAllConfigured(configMap));
+        Assertions.assertFalse(ConfigManager.validateAllConfigured(configMap));
     }
 
     /**
@@ -55,7 +55,7 @@ public class ConfigManagerTest {
         configMap.put(ConfigManager.MODE, ModeConstants.SLAVE);
         configMap.put(ConfigManager.MASTER_NODE_INFO, "127.0.0.1:1234");
         configMap.put(ConfigManager.PORT, "1234");
-        Assert.assertTrue(ConfigManager.validateAllConfigured(configMap));
+        Assertions.assertTrue(ConfigManager.validateAllConfigured(configMap));
     }
 
 }

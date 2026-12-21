@@ -1,12 +1,12 @@
 version = 1.0
 
 apply plugin: 'application'
-mainClassName = 'ca.pgon.chaincommander.Main'
+application {    mainClass = 'ca.pgon.chaincommander.Main'}
 
 dependencies {
-    implementation 'com.google.guava:guava:33.2.1-jre'
-    implementation 'org.apache.commons:commons-lang3:3.14.0'
+    implementation 'com.google.guava:guava:33.8.0-jre'
+    implementation 'org.apache.commons:commons-lang3:3.22.0'
     
-    testImplementation 'junit:junit:4.13.2'
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
     testImplementation 'ca.pgon:helpers:1.1.0'
 }

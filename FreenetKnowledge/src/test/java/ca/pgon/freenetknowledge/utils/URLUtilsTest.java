@@ -1,22 +1,23 @@
 package ca.pgon.freenetknowledge.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Date;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import ca.pgon.freenetknowledge.freenet.fnType;
 import ca.pgon.freenetknowledge.repository.entities.UrlEntity;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration()
 public class URLUtilsTest {
     @Autowired
@@ -246,29 +247,39 @@ public class URLUtilsTest {
         parseAlwaysNull(result);
     }
 
-    @Test(expected = Exception.class)
+    @Test
     public void testParseWrongUrl1() throws Exception {
-        urlUtils.parse("10");
+        assertThrows(Exception.class, () -> {
+            urlUtils.parse("10");
+        });
     }
 
-    @Test(expected = Exception.class)
+    @Test
     public void testParseWrongUrl2() throws Exception {
-        urlUtils.parse("http://127.0.0.1:8888/KSK@one<file.txt");
+        assertThrows(Exception.class, () -> {
+            urlUtils.parse("http://127.0.0.1:8888/KSK@one<file.txt");
+        });
     }
 
-    @Test(expected = Exception.class)
+    @Test
     public void testParseWrongUrl3() throws Exception {
-        urlUtils.parse("http://127.0.0.1:8888/KSK@one>file.txt");
+        assertThrows(Exception.class, () -> {
+            urlUtils.parse("http://127.0.0.1:8888/KSK@one>file.txt");
+        });
     }
 
-    @Test(expected = Exception.class)
+    @Test
     public void testParseWrongUrl4() throws Exception {
-        urlUtils.parse("KS@onefile.txt");
+        assertThrows(Exception.class, () -> {
+            urlUtils.parse("KS@onefile.txt");
+        });
     }
 
-    @Test(expected = Exception.class)
+    @Test
     public void testParseWrongUrl5() throws Exception {
-        urlUtils.parse("KSJ@onefile.txt");
+        assertThrows(Exception.class, () -> {
+            urlUtils.parse("KSJ@onefile.txt");
+        });
     }
 
     @Test

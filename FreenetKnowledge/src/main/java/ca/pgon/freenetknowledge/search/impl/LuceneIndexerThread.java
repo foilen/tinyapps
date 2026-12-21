@@ -11,16 +11,13 @@ import java.util.logging.Logger;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
-import org.apache.lucene.document.Field.Index;
-import org.apache.lucene.document.Field.Store;
-import org.apache.lucene.index.CorruptIndexException;
+import org.apache.lucene.document.StringField;
+import org.apache.lucene.document.TextField;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
 import org.apache.lucene.index.IndexWriterConfig.OpenMode;
 import org.apache.lucene.index.Term;
 import org.apache.lucene.store.Directory;
-import org.apache.lucene.store.LockObtainFailedException;
-import org.apache.lucene.store.NoSuchDirectoryException;
 
 import ca.pgon.freenetknowledge.repository.entities.UrlEntity;
 
@@ -56,12 +53,12 @@ public class LuceneIndexerThread extends Thread {
     private void addEntry(IndexWriter indexWriter, Entry entry) {
         Field refererField;
         if (entry.refererURL != null) {
-            refererField = new Field(LuceneSearchEngine.INDEX_REFERER_URL, String.valueOf(entry.refererURL.getId()), Store.YES, Index.ANALYZED);
+            refererField = new TextField(LuceneSearchEngine.INDEX_REFERER_URL, String.valueOf(entry.refererURL.getId()), Field.Store.YES);
         } else {
-            refererField = new Field(LuceneSearchEngine.INDEX_REFERER_URL, "null", Store.YES, Index.ANALYZED);
+            refererField = new TextField(LuceneSearchEngine.INDEX_REFERER_URL, "null", Field.Store.YES);
         }
-        Field forField = new Field(LuceneSearchEngine.INDEX_FOR_URL, String.valueOf(entry.forURL.getId()), Store.YES, Index.NO);
-        Field contentField = new Field(LuceneSearchEngine.INDEX_CONTENT, entry.content, Store.YES, Index.ANALYZED);
+        Field forField = new StringField(LuceneSearchEngine.INDEX_FOR_URL, String.valueOf(entry.forURL.getId()), Field.Store.YES);
+        Field contentField = new TextField(LuceneSearchEngine.INDEX_CONTENT, entry.content, Field.Store.YES);
 
         Document document = new Document();
         document.add(refererField);
@@ -70,15 +67,13 @@ public class LuceneIndexerThread extends Thread {
 
         try {
             indexWriter.addDocument(document);
-        } catch (CorruptIndexException e) {
-            logger.log(Level.SEVERE, "Description index corrupted", e);
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Description index could not be written", e);
         }
     }
 
-    private IndexWriter genIndexWriter() throws CorruptIndexException, LockObtainFailedException, IOException {
-        IndexWriterConfig indexWriterConfig = new IndexWriterConfig(LuceneSearchEngine.LUCENE_VERSION, analyzer);
+    private IndexWriter genIndexWriter() throws IOException {
+        IndexWriterConfig indexWriterConfig = new IndexWriterConfig(analyzer);
         indexWriterConfig.setOpenMode(OpenMode.CREATE_OR_APPEND);
         return new IndexWriter(directory, indexWriterConfig);
     }
@@ -97,8 +92,6 @@ public class LuceneIndexerThread extends Thread {
             indexWriter.deleteDocuments(term);
 
             indexWriter.close();
-        } catch (NoSuchDirectoryException e) {
-            // The index is empty, so not an issue
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error while removing referer", e);
         } finally {
@@ -145,7 +138,9 @@ public class LuceneIndexerThread extends Thread {
             } finally {
                 // Close writer
                 try {
-                    indexWriter.close();
+                    if (indexWriter != null) {
+                        indexWriter.close();
+                    }
                 } catch (Exception e) {
                 }
                 semaphore.release();

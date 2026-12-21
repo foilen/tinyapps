@@ -1,7 +1,7 @@
 package ca.pgon.freenetknowledge.search.impl;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,16 +15,16 @@ import jakarta.annotation.PreDestroy;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.document.Document;
+import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexReader;
-import org.apache.lucene.queryParser.ParseException;
-import org.apache.lucene.queryParser.QueryParser;
+import org.apache.lucene.queryparser.classic.ParseException;
+import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
-import org.apache.lucene.store.SimpleFSDirectory;
-import org.apache.lucene.util.Version;
+import org.apache.lucene.store.FSDirectory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import ca.pgon.freenetknowledge.repository.dao.UrlDao;
@@ -36,7 +36,6 @@ import ca.pgon.freenetknowledge.search.SearchTools;
 public class LuceneSearchEngine implements SearchEngine {
     static private Logger logger = Logger.getLogger(LuceneSearchEngine.class.getName());
 
-    static public final Version LUCENE_VERSION = Version.LUCENE_34;
     static private final int LUCENE_MAX_HITS = 10000;
     static private final int LUCENE_MAX_DESCRIPTION_CARACTERS = 125;
 
@@ -74,8 +73,8 @@ public class LuceneSearchEngine implements SearchEngine {
 
     @PostConstruct
     public void init() throws IOException {
-        directory = new SimpleFSDirectory(new File(indexDirectory));
-        analyzer = new StandardAnalyzer(LuceneSearchEngine.LUCENE_VERSION);
+        directory = FSDirectory.open(Path.of(indexDirectory));
+        analyzer = new StandardAnalyzer();
         luceneIndexerThread = new LuceneIndexerThread(maxAddInIndexBeforeComputing, directory, analyzer);
         luceneIndexerThread.start();
     }
@@ -87,12 +86,12 @@ public class LuceneSearchEngine implements SearchEngine {
 
     @Override
     public List<SearchResultEntry> searchTerm(String term) {
-        IndexSearcher indexSearcher = null;
+        IndexReader indexReader = null;
         try {
             // Init the needed components
-            IndexReader indexReader = IndexReader.open(directory);
-            indexSearcher = new IndexSearcher(indexReader);
-            QueryParser queryParser = new QueryParser(LUCENE_VERSION, INDEX_CONTENT, analyzer);
+            indexReader = DirectoryReader.open(directory);
+            IndexSearcher indexSearcher = new IndexSearcher(indexReader);
+            QueryParser queryParser = new QueryParser(INDEX_CONTENT, analyzer);
 
             // Create the query
             Query query;
@@ -107,7 +106,7 @@ public class LuceneSearchEngine implements SearchEngine {
             List<SearchResultEntry> results = new ArrayList<>();
             for (ScoreDoc sd : scoreDocs) {
                 // Get the url
-                Document document = indexSearcher.doc(sd.doc);
+                Document document = indexSearcher.storedFields().document(sd.doc);
                 String urlId = document.get(INDEX_FOR_URL);
 
                 SearchResultEntry sre;
@@ -145,9 +144,9 @@ public class LuceneSearchEngine implements SearchEngine {
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Error while searching", e);
         } finally {
-            if (indexSearcher != null) {
+            if (indexReader != null) {
                 try {
-                    indexSearcher.close();
+                    indexReader.close();
                 } catch (IOException e) {
                 }
             }

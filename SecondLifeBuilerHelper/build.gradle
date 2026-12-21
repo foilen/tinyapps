@@ -1,8 +1,8 @@
 version = 1.0
 
 apply plugin: 'application'
-mainClassName = 'slbh.gui.Principal'
+application {    mainClass = 'slbh.gui.Principal'}
 
 dependencies {
-    implementation 'com.formdev:flatlaf:3.6.2'
+    implementation 'com.formdev:flatlaf:3.8'
 }

@@ -1,10 +1,10 @@
 package ca.pgon.freenetknowledge.utils;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Date;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ReflexionToolsTest {
 

@@ -1,7 +1,8 @@
 package ca.pgon.saviorlib.FileSystems;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -12,8 +13,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import ca.pgon.saviorlib.TestTools;
 import ca.pgon.saviorlib.Exceptions.FileSystemException;
@@ -43,7 +44,7 @@ public class LocalFSTest {
         TestTools.createFile(new File(directory + File.separatorChar + "Testing.txt"), "Testing");
     }
     
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         directory = TestTools.createTempDir();
         createTestFiles(directory);
@@ -58,13 +59,15 @@ public class LocalFSTest {
         fs.checkIfValid();
     }
     
-    @Test(expected=FileSystemException.class)
+    @Test
     public void checkIfValidNotExists() {
-        FileSystem fs = new LocalFS();  
-        
-        // Does not exits
-        fs.setBasePath(directory + "0000");
-        fs.checkIfValid();
+        assertThrows(FileSystemException.class, () -> {
+            FileSystem fs = new LocalFS();  
+            
+            // Does not exits
+            fs.setBasePath(directory + "0000");
+            fs.checkIfValid();
+        });
     }
     
     @Test
@@ -330,6 +333,6 @@ public class LocalFSTest {
         
         assertTrue(fileEntry.modificationTime < initialTime);
         
-        assertTrue("The time is not at the second", newTime - fileEntry.modificationTime < 1000);
+        assertTrue(newTime - fileEntry.modificationTime < 1000, "The time is not at the second");
     }
 }

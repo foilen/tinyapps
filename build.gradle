@@ -1,5 +1,5 @@
 plugins {
-    id "com.github.ben-manes.versions" version "0.52.0"
+    id "io.github.ben-manes.versions" version "0.67.0"
     id 'java'
 }
 
@@ -12,8 +12,19 @@ subprojects {
 
     apply plugin: 'java'
 
-    sourceCompatibility = 21
-    targetCompatibility = 21
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+
+    dependencies {
+        testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junitVersion}"
+    }
 
     repositories {
         mavenLocal()

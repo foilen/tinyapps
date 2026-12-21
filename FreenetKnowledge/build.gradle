@@ -6,21 +6,24 @@ plugins {
 version = 1.2
 
 apply plugin: 'application'
-mainClassName = 'ca.pgon.freenetknowledge.App'
+application {
+    mainClass = 'ca.pgon.freenetknowledge.App'
+}
 
-sourceCompatibility = 21
 
 dependencies {
 
-    implementation "com.foilen:jl-smalltools-database:$smalltoolsVersion"
-    implementation 'com.google.guava:guava:33.4.8-jre'
+    implementation "com.foilen:jl-smalltools-database:$smalltoolsDatabaseVersion"
+    implementation 'com.google.guava:guava:33.8.0-jre'
     implementation 'com.h2database:h2'
-    implementation 'org.apache.commons:commons-lang3:3.17.0'
-    implementation 'org.apache.lucene:lucene-core:3.6.2'
+    implementation 'org.apache.commons:commons-lang3:3.22.0'
+    implementation 'org.apache.lucene:lucene-core:10.6.1'
+    implementation 'org.apache.lucene:lucene-analysis-common:10.6.1'
+    implementation 'org.apache.lucene:lucene-queryparser:10.6.1'
     implementation 'org.springframework.boot:spring-boot-starter-freemarker'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
-    testImplementation 'junit:junit'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.springframework:spring-test'
 }

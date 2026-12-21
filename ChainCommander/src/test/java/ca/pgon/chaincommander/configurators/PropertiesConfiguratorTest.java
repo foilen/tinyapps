@@ -5,9 +5,9 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import ca.pgon.helpers.FileHelper;
 
@@ -20,7 +20,7 @@ public class PropertiesConfiguratorTest {
     private PropertiesConfigurator propertiesConfigurator;
     private Map<String, String> configMap;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         propertiesConfigurator = new PropertiesConfigurator();
         configMap = new HashMap<>();
@@ -30,7 +30,7 @@ public class PropertiesConfiguratorTest {
     public void testGet100Percent() {
         String filename = "thename";
         propertiesConfigurator.setFileName(filename);
-        Assert.assertEquals(filename, propertiesConfigurator.getFileName());
+        Assertions.assertEquals(filename, propertiesConfigurator.getFileName());
     }
 
     /**
@@ -76,15 +76,15 @@ public class PropertiesConfiguratorTest {
     public void testConfigureNotComplete() throws IOException {
         String content = "mode=master";
         File file = File.createTempFile("junit", null);
-        Assert.assertTrue(FileHelper.saveFile(file, content));
+        Assertions.assertTrue(FileHelper.saveFile(file, content));
 
         propertiesConfigurator.setFileName(file.getAbsolutePath());
         propertiesConfigurator.configure(configMap);
 
-        Assert.assertEquals(1, configMap.size());
-        Assert.assertEquals("master", configMap.get("mode"));
+        Assertions.assertEquals(1, configMap.size());
+        Assertions.assertEquals("master", configMap.get("mode"));
 
-        Assert.assertFalse(ConfigManager.validateAllConfigured(configMap));
+        Assertions.assertFalse(ConfigManager.validateAllConfigured(configMap));
     }
 
     /**
@@ -96,16 +96,16 @@ public class PropertiesConfiguratorTest {
     public void testConfigureMasterComplete() throws IOException {
         String content = "mode=master\nport=10";
         File file = File.createTempFile("junit", null);
-        Assert.assertTrue(FileHelper.saveFile(file, content));
+        Assertions.assertTrue(FileHelper.saveFile(file, content));
 
         propertiesConfigurator.setFileName(file.getAbsolutePath());
         propertiesConfigurator.configure(configMap);
 
-        Assert.assertEquals(2, configMap.size());
-        Assert.assertEquals("master", configMap.get("mode"));
-        Assert.assertEquals("10", configMap.get("port"));
+        Assertions.assertEquals(2, configMap.size());
+        Assertions.assertEquals("master", configMap.get("mode"));
+        Assertions.assertEquals("10", configMap.get("port"));
 
-        Assert.assertTrue(ConfigManager.validateAllConfigured(configMap));
+        Assertions.assertTrue(ConfigManager.validateAllConfigured(configMap));
     }
 
 }

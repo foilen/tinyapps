@@ -3,8 +3,8 @@ package ca.pgon.chaincommander.configurators;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author user
@@ -21,7 +21,7 @@ public class DefaultConfiguratorTest {
         DefaultConfigurator defaultConfigurator = new DefaultConfigurator();
         defaultConfigurator.configure(configMap);
 
-        Assert.assertTrue(ConfigManager.validateAllConfigured(configMap));
+        Assertions.assertTrue(ConfigManager.validateAllConfigured(configMap));
     }
 
 }

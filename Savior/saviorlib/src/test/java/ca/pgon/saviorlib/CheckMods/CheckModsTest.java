@@ -1,15 +1,15 @@
 package ca.pgon.saviorlib.CheckMods;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import ca.pgon.saviorlib.TestTools;
 import ca.pgon.saviorlib.FileSystems.FileEntry;
@@ -21,7 +21,7 @@ import ca.pgon.saviorlib.FileSystems.LocalFSTest;
 public class CheckModsTest {
     FileEntry a, b, c;
     
-    @Before
+    @BeforeEach
     public void setUp() {
         a = FileSystemTools.createFileEntry(false, "first dir/sub_dir", "entry-1", 2000, 1000);
         b = FileSystemTools.createFileEntry(false, "first dir/sub_dir", "entry-1", 3000, 500);
