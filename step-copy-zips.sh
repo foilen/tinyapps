@@ -7,4 +7,4 @@ cd $RUN_PATH
 
 echo ----[ Copy to apps/ ]----
 mkdir -p apps
-find -type f | grep '.zip$' | xargs -I{} mv -v {} apps/
+find -type f | grep -e '.zip$' -e '-app\.jar$' | xargs -I{} mv -v {} apps/
