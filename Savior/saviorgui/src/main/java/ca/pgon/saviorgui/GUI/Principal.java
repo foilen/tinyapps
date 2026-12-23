@@ -1,16 +1,5 @@
 package ca.pgon.saviorgui.GUI;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.JOptionPane;
-
 import ca.pgon.saviorgui.EngineThread;
 import ca.pgon.saviorgui.profile.Profile;
 import ca.pgon.saviorgui.profile.ProfilesManager;
@@ -21,35 +10,84 @@ import ca.pgon.saviorlib.CheckMods.SizeCM;
 import ca.pgon.saviorlib.Engines.AppendOnlyEngine;
 import ca.pgon.saviorlib.Engines.Engine;
 import ca.pgon.saviorlib.Engines.SyncEngine;
-import ca.pgon.saviorlib.Events.AddEvent;
-import ca.pgon.saviorlib.Events.AddProgressType;
-import ca.pgon.saviorlib.Events.BackupEvent;
-import ca.pgon.saviorlib.Events.BackupType;
-import ca.pgon.saviorlib.Events.ChangeDirectoryEvent;
-import ca.pgon.saviorlib.Events.CreateDirectoryEvent;
-import ca.pgon.saviorlib.Events.DeleteDirectoryEvent;
-import ca.pgon.saviorlib.Events.DeleteEvent;
-import ca.pgon.saviorlib.Events.ProgressEvent;
+import ca.pgon.saviorlib.Events.*;
 import ca.pgon.saviorlib.Exceptions.FileSystemException;
-import ca.pgon.saviorlib.FileSystems.FTPFS;
-import ca.pgon.saviorlib.FileSystems.FileEntry;
-import ca.pgon.saviorlib.FileSystems.FileSystem;
-import ca.pgon.saviorlib.FileSystems.FileSystemTools;
-import ca.pgon.saviorlib.FileSystems.LocalFS;
+import ca.pgon.saviorlib.FileSystems.*;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.List;
 
 @SuppressWarnings("serial")
-public class Principal extends javax.swing.JFrame implements AddEvent, BackupEvent, ChangeDirectoryEvent, CreateDirectoryEvent, DeleteDirectoryEvent, DeleteEvent, ProgressEvent {
+public class Principal extends JFrame implements AddEvent, BackupEvent, ChangeDirectoryEvent, CreateDirectoryEvent, DeleteDirectoryEvent, DeleteEvent, ProgressEvent {
     static private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private Engine engine;
     private Profile currentProfile;
+    private Path logsDir;
 
-    /** Creates new form Principal */
+    /**
+     * Creates new form Principal
+     */
     public Principal() {
         initComponents();
+
+        setupLogDocuments();
+        setupLogsMenu();
 
         setEmptyProfile();
         updateProfilesList();
         updateViewFromProfile();
+    }
+
+    /**
+     * Replaces the in-memory documents of the 4 log views by file-backed ones, so that logging millions of files
+     * does not fill the memory. Each line is appended live to a temp file and read back from it when displayed.
+     */
+    private void setupLogDocuments() {
+        try {
+            logsDir = Files.createTempDirectory("savior-logs-");
+            logsDir.toFile().deleteOnExit();
+            fullLog.setDocument(createLogDocument("full"));
+            scanLog.setDocument(createLogDocument("scan"));
+            addLog.setDocument(createLogDocument("add"));
+            delLog.setDocument(createLogDocument("del"));
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not create the temp log files", e);
+        }
+    }
+
+    private FileBackedDocument createLogDocument(String name) throws IOException {
+        Path path = Files.createTempFile(logsDir, name + "-", ".log");
+        path.toFile().deleteOnExit();
+        return new FileBackedDocument(path);
+    }
+
+    private void setupLogsMenu() {
+        JMenuBar menuBar = new JMenuBar();
+        JMenu logsMenu = new JMenu("Logs");
+        JMenuItem openLogsItem = new JMenuItem("Open logs folder (" + logsDir + ")");
+        openLogsItem.addActionListener(evt -> openLogsFolder());
+        logsMenu.add(openLogsItem);
+        menuBar.add(logsMenu);
+        setJMenuBar(menuBar);
+    }
+
+    private void openLogsFolder() {
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                Desktop.getDesktop().open(logsDir.toFile());
+            } else {
+                JOptionPane.showMessageDialog(this, "Logs folder: " + logsDir);
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Could not open " + logsDir + "\n" + e.getMessage());
+        }
     }
 
     /**
@@ -58,68 +96,68 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        sourceBasePath = new javax.swing.JTextField();
-        jSeparator1 = new javax.swing.JSeparator();
-        jLabel3 = new javax.swing.JLabel();
-        jSeparator2 = new javax.swing.JSeparator();
-        destinationBasePath = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jSeparator3 = new javax.swing.JSeparator();
-        checkDate = new javax.swing.JCheckBox();
-        CheckSize = new javax.swing.JCheckBox();
-        CheckMD5 = new javax.swing.JCheckBox();
-        startButton = new javax.swing.JButton();
-        progress = new javax.swing.JProgressBar();
-        stopButton = new javax.swing.JButton();
-        pauseToggle = new javax.swing.JToggleButton();
-        sourceBrowse = new javax.swing.JButton();
-        destinationBrowse = new javax.swing.JButton();
-        jLabel6 = new javax.swing.JLabel();
-        profilesList = new javax.swing.JComboBox<>();
-        saveProfile = new javax.swing.JButton();
-        saveAsProfile = new javax.swing.JButton();
-        deleteProfile = new javax.swing.JButton();
-        sourceFileSystem = new javax.swing.JComboBox<>();
-        sourceSetConnection = new javax.swing.JButton();
-        destinationSetConnection = new javax.swing.JButton();
-        destinationFileSystem = new javax.swing.JComboBox<>();
-        jLabel7 = new javax.swing.JLabel();
-        backupEngine = new javax.swing.JComboBox<>();
-        engineHelpButton = new javax.swing.JButton();
-        jSeparator4 = new javax.swing.JSeparator();
-        jLabel8 = new javax.swing.JLabel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        ignoreList = new javax.swing.JTextArea();
-        ignoreSource = new javax.swing.JButton();
-        ignoreDestination = new javax.swing.JButton();
-        jTabbedPane1 = new javax.swing.JTabbedPane();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        fullLog = new javax.swing.JTextArea();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        scanLog = new javax.swing.JTextArea();
-        jScrollPane4 = new javax.swing.JScrollPane();
-        addLog = new javax.swing.JTextArea();
-        jScrollPane5 = new javax.swing.JScrollPane();
-        delLog = new javax.swing.JTextArea();
+        jLabel1 = new JLabel();
+        jLabel2 = new JLabel();
+        sourceBasePath = new JTextField();
+        jSeparator1 = new JSeparator();
+        jLabel3 = new JLabel();
+        jSeparator2 = new JSeparator();
+        destinationBasePath = new JTextField();
+        jLabel4 = new JLabel();
+        jLabel5 = new JLabel();
+        jSeparator3 = new JSeparator();
+        checkDate = new JCheckBox();
+        CheckSize = new JCheckBox();
+        CheckMD5 = new JCheckBox();
+        startButton = new JButton();
+        progress = new JProgressBar();
+        stopButton = new JButton();
+        pauseToggle = new JToggleButton();
+        sourceBrowse = new JButton();
+        destinationBrowse = new JButton();
+        jLabel6 = new JLabel();
+        profilesList = new JComboBox<>();
+        saveProfile = new JButton();
+        saveAsProfile = new JButton();
+        deleteProfile = new JButton();
+        sourceFileSystem = new JComboBox<>();
+        sourceSetConnection = new JButton();
+        destinationSetConnection = new JButton();
+        destinationFileSystem = new JComboBox<>();
+        jLabel7 = new JLabel();
+        backupEngine = new JComboBox<>();
+        engineHelpButton = new JButton();
+        jSeparator4 = new JSeparator();
+        jLabel8 = new JLabel();
+        jScrollPane2 = new JScrollPane();
+        ignoreList = new JTextArea();
+        ignoreSource = new JButton();
+        ignoreDestination = new JButton();
+        jTabbedPane1 = new JTabbedPane();
+        jScrollPane1 = new JScrollPane();
+        fullLog = new JTextArea();
+        jScrollPane3 = new JScrollPane();
+        scanLog = new JTextArea();
+        jScrollPane4 = new JScrollPane();
+        addLog = new JTextArea();
+        jScrollPane5 = new JScrollPane();
+        delLog = new JTextArea();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setTitle("Savior");
         setName("Principal"); // NOI18N
 
-        jLabel1.setFont(new java.awt.Font("Tahoma", 1, 18));
+        jLabel1.setFont(new Font("Tahoma", 1, 18));
         jLabel1.setText("Source");
 
         jLabel2.setText("Path");
 
-        jLabel3.setFont(new java.awt.Font("Tahoma", 1, 18));
+        jLabel3.setFont(new Font("Tahoma", 1, 18));
         jLabel3.setText("Destination");
 
         jLabel4.setText("Path");
 
-        jLabel5.setFont(new java.awt.Font("Tahoma", 1, 18));
+        jLabel5.setFont(new Font("Tahoma", 1, 18));
         jLabel5.setText("Modification checks");
 
         checkDate.setText("Date");
@@ -129,131 +167,131 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         CheckMD5.setText("MD5");
 
         startButton.setText("Start");
-        startButton.addActionListener(new java.awt.event.ActionListener() {
+        startButton.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 startButtonActionPerformed(evt);
             }
         });
 
         stopButton.setText("Stop");
         stopButton.setEnabled(false);
-        stopButton.addActionListener(new java.awt.event.ActionListener() {
+        stopButton.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 stopButtonActionPerformed(evt);
             }
         });
 
         pauseToggle.setText("Pause");
         pauseToggle.setEnabled(false);
-        pauseToggle.addActionListener(new java.awt.event.ActionListener() {
+        pauseToggle.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 pauseToggleActionPerformed(evt);
             }
         });
 
         sourceBrowse.setText("Browse");
-        sourceBrowse.addActionListener(new java.awt.event.ActionListener() {
+        sourceBrowse.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 sourceBrowseActionPerformed(evt);
             }
         });
 
         destinationBrowse.setText("Browse");
-        destinationBrowse.addActionListener(new java.awt.event.ActionListener() {
+        destinationBrowse.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 destinationBrowseActionPerformed(evt);
             }
         });
 
-        jLabel6.setFont(new java.awt.Font("Tahoma", 1, 18));
+        jLabel6.setFont(new Font("Tahoma", 1, 18));
         jLabel6.setText("Profiles");
 
-        profilesList.addActionListener(new java.awt.event.ActionListener() {
+        profilesList.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 profilesListActionPerformed(evt);
             }
         });
 
         saveProfile.setText("Save");
         saveProfile.setEnabled(false);
-        saveProfile.addActionListener(new java.awt.event.ActionListener() {
+        saveProfile.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 saveProfileActionPerformed(evt);
             }
         });
 
         saveAsProfile.setText("Save as...");
-        saveAsProfile.addActionListener(new java.awt.event.ActionListener() {
+        saveAsProfile.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 saveAsProfileActionPerformed(evt);
             }
         });
 
         deleteProfile.setText("Delete");
         deleteProfile.setEnabled(false);
-        deleteProfile.addActionListener(new java.awt.event.ActionListener() {
+        deleteProfile.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 deleteProfileActionPerformed(evt);
             }
         });
 
-        sourceFileSystem.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Local", "FTP" }));
-        sourceFileSystem.addActionListener(new java.awt.event.ActionListener() {
+        sourceFileSystem.setModel(new DefaultComboBoxModel<>(new String[]{"Local", "FTP"}));
+        sourceFileSystem.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 sourceFileSystemActionPerformed(evt);
             }
         });
 
         sourceSetConnection.setText("Set connection infos...");
         sourceSetConnection.setEnabled(false);
-        sourceSetConnection.addActionListener(new java.awt.event.ActionListener() {
+        sourceSetConnection.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 sourceSetConnectionActionPerformed(evt);
             }
         });
 
         destinationSetConnection.setText("Set connection infos...");
         destinationSetConnection.setEnabled(false);
-        destinationSetConnection.addActionListener(new java.awt.event.ActionListener() {
+        destinationSetConnection.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 destinationSetConnectionActionPerformed(evt);
             }
         });
 
-        destinationFileSystem.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Local", "FTP" }));
-        destinationFileSystem.addActionListener(new java.awt.event.ActionListener() {
+        destinationFileSystem.setModel(new DefaultComboBoxModel<>(new String[]{"Local", "FTP"}));
+        destinationFileSystem.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 destinationFileSystemActionPerformed(evt);
             }
         });
 
-        jLabel7.setFont(new java.awt.Font("Tahoma", 1, 18));
+        jLabel7.setFont(new Font("Tahoma", 1, 18));
         jLabel7.setText("Backup Engine");
 
-        backupEngine.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sync", "AppendOnly" }));
+        backupEngine.setModel(new DefaultComboBoxModel<>(new String[]{"Sync", "AppendOnly"}));
 
         engineHelpButton.setText("?");
-        engineHelpButton.addActionListener(new java.awt.event.ActionListener() {
+        engineHelpButton.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 engineHelpButtonActionPerformed(evt);
             }
         });
 
-        jLabel8.setFont(new java.awt.Font("Tahoma", 1, 18));
+        jLabel8.setFont(new Font("Tahoma", 1, 18));
         jLabel8.setText("Directory & file ignored");
 
         ignoreList.setColumns(20);
@@ -261,17 +299,17 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         jScrollPane2.setViewportView(ignoreList);
 
         ignoreSource.setText("Add from source");
-        ignoreSource.addActionListener(new java.awt.event.ActionListener() {
+        ignoreSource.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 ignoreSourceActionPerformed(evt);
             }
         });
 
         ignoreDestination.setText("Add from destination");
-        ignoreDestination.addActionListener(new java.awt.event.ActionListener() {
+        ignoreDestination.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+            public void actionPerformed(ActionEvent evt) {
                 ignoreDestinationActionPerformed(evt);
             }
         });
@@ -300,111 +338,111 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
 
         jTabbedPane1.addTab("Deleting", jScrollPane5);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        GroupLayout layout = new GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
                 layout.createParallelGroup(
-                        javax.swing.GroupLayout.Alignment.LEADING)
+                                GroupLayout.Alignment.LEADING)
                         .addGroup(layout
-                                .createSequentialGroup().addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGroup(layout.createSequentialGroup().addContainerGap()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(jLabel6).addGroup(javax.swing.GroupLayout.Alignment.TRAILING,
-                                                layout.createSequentialGroup().addComponent(profilesList, 0, 704, Short.MAX_VALUE).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                        .addComponent(deleteProfile).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(saveProfile)
-                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(saveAsProfile))
-                                                .addComponent(jLabel1)
-                                                .addGroup(layout.createSequentialGroup()
-                                                        .addComponent(sourceFileSystem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE,
-                                                                javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                        .addGap(18, 18, 18).addComponent(sourceSetConnection))
-                                                .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 925, Short.MAX_VALUE)
-                                                .addGroup(layout.createSequentialGroup().addComponent(jLabel2).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                        .addComponent(sourceBasePath, javax.swing.GroupLayout.DEFAULT_SIZE, 826, Short.MAX_VALUE)
-                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(sourceBrowse))
-                                                .addComponent(jLabel3)
-                                                .addGroup(layout.createSequentialGroup()
-                                                        .addComponent(destinationFileSystem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE,
-                                                                javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                        .addGap(18, 18, 18).addComponent(destinationSetConnection))
-                                                .addComponent(jSeparator2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 925, Short.MAX_VALUE)
-                                                .addGroup(layout.createSequentialGroup().addComponent(jLabel4).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                        .addComponent(destinationBasePath, javax.swing.GroupLayout.DEFAULT_SIZE, 826, Short.MAX_VALUE)
-                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(destinationBrowse))
-                                                .addGroup(layout.createSequentialGroup()
-                                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                                                .addGroup(layout.createSequentialGroup()
-                                                                        .addComponent(backupEngine, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(engineHelpButton)
-                                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 217, Short.MAX_VALUE).addComponent(ignoreSource))
-                                                                .addComponent(ignoreDestination))
-                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 429, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                                .addGroup(layout.createSequentialGroup().addComponent(jLabel7).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 581, Short.MAX_VALUE)
-                                                        .addComponent(jLabel8))))
-                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING,
-                                                layout.createSequentialGroup().addGap(14, 14, 14).addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                        .addComponent(progress, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 921, Short.MAX_VALUE)
+                                .createSequentialGroup().addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING).addGroup(layout.createSequentialGroup().addContainerGap()
+                                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING).addComponent(jLabel6).addGroup(GroupLayout.Alignment.TRAILING,
+                                                                layout.createSequentialGroup().addComponent(profilesList, 0, 704, Short.MAX_VALUE).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                                                                        .addComponent(deleteProfile).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(saveProfile)
+                                                                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(saveAsProfile))
+                                                        .addComponent(jLabel1)
+                                                        .addGroup(layout.createSequentialGroup()
+                                                                .addComponent(sourceFileSystem, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                                                                        GroupLayout.PREFERRED_SIZE)
+                                                                .addGap(18, 18, 18).addComponent(sourceSetConnection))
+                                                        .addComponent(jSeparator1, GroupLayout.Alignment.TRAILING, GroupLayout.DEFAULT_SIZE, 925, Short.MAX_VALUE)
+                                                        .addGroup(layout.createSequentialGroup().addComponent(jLabel2).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                                                                .addComponent(sourceBasePath, GroupLayout.DEFAULT_SIZE, 826, Short.MAX_VALUE)
+                                                                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(sourceBrowse))
+                                                        .addComponent(jLabel3)
+                                                        .addGroup(layout.createSequentialGroup()
+                                                                .addComponent(destinationFileSystem, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                                                                        GroupLayout.PREFERRED_SIZE)
+                                                                .addGap(18, 18, 18).addComponent(destinationSetConnection))
+                                                        .addComponent(jSeparator2, GroupLayout.Alignment.TRAILING, GroupLayout.DEFAULT_SIZE, 925, Short.MAX_VALUE)
+                                                        .addGroup(layout.createSequentialGroup().addComponent(jLabel4).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                                                                .addComponent(destinationBasePath, GroupLayout.DEFAULT_SIZE, 826, Short.MAX_VALUE)
+                                                                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(destinationBrowse))
+                                                        .addGroup(layout.createSequentialGroup()
+                                                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
+                                                                        .addGroup(layout.createSequentialGroup()
+                                                                                .addComponent(backupEngine, GroupLayout.PREFERRED_SIZE, 119, GroupLayout.PREFERRED_SIZE)
+                                                                                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(engineHelpButton)
+                                                                                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 217, Short.MAX_VALUE).addComponent(ignoreSource))
+                                                                        .addComponent(ignoreDestination))
+                                                                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                                                                .addComponent(jScrollPane2, GroupLayout.PREFERRED_SIZE, 429, GroupLayout.PREFERRED_SIZE))
+                                                        .addGroup(layout.createSequentialGroup().addComponent(jLabel7).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 581, Short.MAX_VALUE)
+                                                                .addComponent(jLabel8))))
+                                        .addGroup(GroupLayout.Alignment.TRAILING,
+                                                layout.createSequentialGroup().addGap(14, 14, 14).addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                                                        .addComponent(progress, GroupLayout.Alignment.TRAILING, GroupLayout.DEFAULT_SIZE, 921, Short.MAX_VALUE)
                                                         .addComponent(jLabel5)
-                                                        .addComponent(jSeparator4, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 921, Short.MAX_VALUE)
-                                                        .addGroup(layout.createSequentialGroup().addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                                .addGroup(layout.createSequentialGroup().addComponent(checkDate).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                                        .addComponent(CheckSize).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(CheckMD5))
-                                                                .addComponent(jSeparator3, javax.swing.GroupLayout.DEFAULT_SIZE, 644, Short.MAX_VALUE)
-                                                                .addGroup(layout.createSequentialGroup().addComponent(startButton).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                                        .addComponent(stopButton).addGap(18, 18, 18).addComponent(pauseToggle)))
+                                                        .addComponent(jSeparator4, GroupLayout.Alignment.TRAILING, GroupLayout.DEFAULT_SIZE, 921, Short.MAX_VALUE)
+                                                        .addGroup(layout.createSequentialGroup().addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                                                                        .addGroup(layout.createSequentialGroup().addComponent(checkDate).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                                                                                .addComponent(CheckSize).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(CheckMD5))
+                                                                        .addComponent(jSeparator3, GroupLayout.DEFAULT_SIZE, 644, Short.MAX_VALUE)
+                                                                        .addGroup(layout.createSequentialGroup().addComponent(startButton).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                                                                                .addComponent(stopButton).addGap(18, 18, 18).addComponent(pauseToggle)))
                                                                 .addGap(277, 277, 277))))
-                                        .addGroup(layout.createSequentialGroup().addContainerGap().addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 925, Short.MAX_VALUE)))
+                                        .addGroup(layout.createSequentialGroup().addContainerGap().addComponent(jTabbedPane1, GroupLayout.DEFAULT_SIZE, 925, Short.MAX_VALUE)))
                                 .addContainerGap()));
-        layout.setVerticalGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(layout.createSequentialGroup().addContainerGap().addComponent(jLabel6).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(profilesList, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        layout.setVerticalGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup().addContainerGap().addComponent(jLabel6).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                                .addComponent(profilesList, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addComponent(saveAsProfile).addComponent(saveProfile).addComponent(deleteProfile))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(jLabel1).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(sourceFileSystem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(jLabel1).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                                .addComponent(sourceFileSystem, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addComponent(sourceSetConnection))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(jLabel2)
-                                .addComponent(sourceBasePath, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE).addComponent(jLabel2)
+                                .addComponent(sourceBasePath, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addComponent(sourceBrowse))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(jLabel3).addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(destinationFileSystem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jSeparator1, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(jLabel3).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                                .addComponent(destinationFileSystem, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addComponent(destinationSetConnection))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(jLabel4)
-                                .addComponent(destinationBasePath, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE).addComponent(jLabel4)
+                                .addComponent(destinationBasePath, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addComponent(destinationBrowse))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(jLabel7).addComponent(jLabel8))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jSeparator2, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE).addComponent(jLabel7).addComponent(jLabel8))
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING, false)
                                 .addGroup(layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                                .addComponent(backupEngine, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                                                .addComponent(backupEngine, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                                 .addComponent(engineHelpButton).addComponent(ignoreSource))
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(ignoreDestination))
-                                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jSeparator4, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE).addGap(5, 5, 5).addComponent(jLabel5)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(checkDate).addComponent(CheckSize).addComponent(CheckMD5))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jSeparator3, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(startButton).addComponent(stopButton).addComponent(pauseToggle))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED).addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 269, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(progress, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE).addContainerGap()));
+                                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(ignoreDestination))
+                                .addComponent(jScrollPane2, GroupLayout.PREFERRED_SIZE, 106, GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jSeparator4, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE).addGap(5, 5, 5).addComponent(jLabel5)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE).addComponent(checkDate).addComponent(CheckSize).addComponent(CheckMD5))
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jSeparator3, GroupLayout.PREFERRED_SIZE, 10, GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE).addComponent(startButton).addComponent(stopButton).addComponent(pauseToggle))
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addComponent(jTabbedPane1, GroupLayout.DEFAULT_SIZE, 269, Short.MAX_VALUE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(progress, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE).addContainerGap()));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void startButtonActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_startButtonActionPerformed
+    private void startButtonActionPerformed(ActionEvent evt) {// GEN-FIRST:event_startButtonActionPerformed
         fullLog.setText("");
         scanLog.setText("");
         addLog.setText("");
@@ -453,11 +491,11 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         et.start();
     }// GEN-LAST:event_startButtonActionPerformed
 
-    private void stopButtonActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_stopButtonActionPerformed
+    private void stopButtonActionPerformed(ActionEvent evt) {// GEN-FIRST:event_stopButtonActionPerformed
         engine.stop();
     }// GEN-LAST:event_stopButtonActionPerformed
 
-    private void pauseToggleActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_pauseToggleActionPerformed
+    private void pauseToggleActionPerformed(ActionEvent evt) {// GEN-FIRST:event_pauseToggleActionPerformed
         if (pauseToggle.isSelected()) {
             engine.pause();
         } else {
@@ -465,7 +503,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         }
     }// GEN-LAST:event_pauseToggleActionPerformed
 
-    private void sourceBrowseActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_sourceBrowseActionPerformed
+    private void sourceBrowseActionPerformed(ActionEvent evt) {// GEN-FIRST:event_sourceBrowseActionPerformed
         FileSystem sourceFS = createSource();
 
         try {
@@ -485,7 +523,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         bd.setVisible(true);
     }// GEN-LAST:event_sourceBrowseActionPerformed
 
-    private void destinationBrowseActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_destinationBrowseActionPerformed
+    private void destinationBrowseActionPerformed(ActionEvent evt) {// GEN-FIRST:event_destinationBrowseActionPerformed
         FileSystem destinationFS = createDestination();
 
         try {
@@ -505,7 +543,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         bd.setVisible(true);
     }// GEN-LAST:event_destinationBrowseActionPerformed
 
-    private void saveProfileActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_saveProfileActionPerformed
+    private void saveProfileActionPerformed(ActionEvent evt) {// GEN-FIRST:event_saveProfileActionPerformed
         updateProfileFromView();
 
         if ("".equals(profilesList.getSelectedItem())) {
@@ -515,7 +553,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         }
     }// GEN-LAST:event_saveProfileActionPerformed
 
-    private void saveAsProfileActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_saveAsProfileActionPerformed
+    private void saveAsProfileActionPerformed(ActionEvent evt) {// GEN-FIRST:event_saveAsProfileActionPerformed
         updateProfileFromView();
 
         String name = JOptionPane.showInputDialog("What is the filename?");
@@ -527,7 +565,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         profilesList.setSelectedItem(name);
     }// GEN-LAST:event_saveAsProfileActionPerformed
 
-    private void profilesListActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_profilesListActionPerformed
+    private void profilesListActionPerformed(ActionEvent evt) {// GEN-FIRST:event_profilesListActionPerformed
         if ("".equals(profilesList.getSelectedItem())) {
             deleteProfile.setEnabled(false);
             saveProfile.setEnabled(false);
@@ -541,7 +579,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         updateViewFromProfile();
     }// GEN-LAST:event_profilesListActionPerformed
 
-    private void deleteProfileActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_deleteProfileActionPerformed
+    private void deleteProfileActionPerformed(ActionEvent evt) {// GEN-FIRST:event_deleteProfileActionPerformed
         if (!"".equals(profilesList.getSelectedItem())) {
             ProfilesManager.deleteProfile((String) profilesList.getSelectedItem());
         }
@@ -549,22 +587,22 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         updateProfilesList();
     }// GEN-LAST:event_deleteProfileActionPerformed
 
-    private void sourceFileSystemActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_sourceFileSystemActionPerformed
+    private void sourceFileSystemActionPerformed(ActionEvent evt) {// GEN-FIRST:event_sourceFileSystemActionPerformed
         sourceSetConnection.setEnabled("FTP".equals(sourceFileSystem.getSelectedItem()));
         if (!currentProfile.sourceFileSystemType.equals(sourceFileSystem.getSelectedItem())) {
             currentProfile.sourceParams = new HashMap<>();
         }
     }// GEN-LAST:event_sourceFileSystemActionPerformed
 
-    private void sourceSetConnectionActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_sourceSetConnectionActionPerformed
+    private void sourceSetConnectionActionPerformed(ActionEvent evt) {// GEN-FIRST:event_sourceSetConnectionActionPerformed
         showSetConnectionInfo(currentProfile.sourceParams);
     }// GEN-LAST:event_sourceSetConnectionActionPerformed
 
-    private void destinationSetConnectionActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_destinationSetConnectionActionPerformed
+    private void destinationSetConnectionActionPerformed(ActionEvent evt) {// GEN-FIRST:event_destinationSetConnectionActionPerformed
         showSetConnectionInfo(currentProfile.destinationParams);
     }// GEN-LAST:event_destinationSetConnectionActionPerformed
 
-    private void destinationFileSystemActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_destinationFileSystemActionPerformed
+    private void destinationFileSystemActionPerformed(ActionEvent evt) {// GEN-FIRST:event_destinationFileSystemActionPerformed
         destinationSetConnection.setEnabled("FTP".equals(destinationFileSystem.getSelectedItem()));
         if (!currentProfile.destinationFileSystemType.equals(destinationFileSystem.getSelectedItem())) {
             currentProfile.destinationParams = new HashMap<>();
@@ -572,12 +610,12 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
 
     }// GEN-LAST:event_destinationFileSystemActionPerformed
 
-    private void engineHelpButtonActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_engineHelpButtonActionPerformed
+    private void engineHelpButtonActionPerformed(ActionEvent evt) {// GEN-FIRST:event_engineHelpButtonActionPerformed
         JOptionPane.showMessageDialog(this,
                 "Sync: At the end, the destination will have the same files and directories than the source\nAppendOnly: Files and directory not present in the source will not be deleted in the destination");
     }// GEN-LAST:event_engineHelpButtonActionPerformed
 
-    private void ignoreSourceActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_ignoreSourceActionPerformed
+    private void ignoreSourceActionPerformed(ActionEvent evt) {// GEN-FIRST:event_ignoreSourceActionPerformed
         FileSystem fs = createSource();
         FileEntry fileEntry = FileSystemTools.createFileEntry(fs, true, "", "", 0, 0);
         IgnoreBrowseDialog ignore = new IgnoreBrowseDialog(this, true, fileEntry);
@@ -593,7 +631,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         }
     }// GEN-LAST:event_ignoreSourceActionPerformed
 
-    private void ignoreDestinationActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_ignoreDestinationActionPerformed
+    private void ignoreDestinationActionPerformed(ActionEvent evt) {// GEN-FIRST:event_ignoreDestinationActionPerformed
         FileSystem fs = createDestination();
         FileEntry fileEntry = FileSystemTools.createFileEntry(fs, true, "", "", 0, 0);
         IgnoreBrowseDialog ignore = new IgnoreBrowseDialog(this, true, fileEntry);
@@ -615,7 +653,7 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         } catch (Exception e) {
             e.printStackTrace();
         }
-        java.awt.EventQueue.invokeLater(new Runnable() {
+        EventQueue.invokeLater(new Runnable() {
 
             @Override
             public void run() {
@@ -625,52 +663,52 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JCheckBox CheckMD5;
-    private javax.swing.JCheckBox CheckSize;
-    private javax.swing.JTextArea addLog;
-    private javax.swing.JComboBox<String> backupEngine;
-    private javax.swing.JCheckBox checkDate;
-    private javax.swing.JTextArea delLog;
-    private javax.swing.JButton deleteProfile;
-    private javax.swing.JTextField destinationBasePath;
-    private javax.swing.JButton destinationBrowse;
-    private javax.swing.JComboBox<String> destinationFileSystem;
-    private javax.swing.JButton destinationSetConnection;
-    private javax.swing.JButton engineHelpButton;
-    private javax.swing.JTextArea fullLog;
-    private javax.swing.JButton ignoreDestination;
-    private javax.swing.JTextArea ignoreList;
-    private javax.swing.JButton ignoreSource;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JScrollPane jScrollPane4;
-    private javax.swing.JScrollPane jScrollPane5;
-    private javax.swing.JSeparator jSeparator1;
-    private javax.swing.JSeparator jSeparator2;
-    private javax.swing.JSeparator jSeparator3;
-    private javax.swing.JSeparator jSeparator4;
-    private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JToggleButton pauseToggle;
-    private javax.swing.JComboBox<String> profilesList;
-    private javax.swing.JProgressBar progress;
-    private javax.swing.JButton saveAsProfile;
-    private javax.swing.JButton saveProfile;
-    private javax.swing.JTextArea scanLog;
-    private javax.swing.JTextField sourceBasePath;
-    private javax.swing.JButton sourceBrowse;
-    private javax.swing.JComboBox<String> sourceFileSystem;
-    private javax.swing.JButton sourceSetConnection;
-    private javax.swing.JButton startButton;
-    private javax.swing.JButton stopButton;
+    private JCheckBox CheckMD5;
+    private JCheckBox CheckSize;
+    private JTextArea addLog;
+    private JComboBox<String> backupEngine;
+    private JCheckBox checkDate;
+    private JTextArea delLog;
+    private JButton deleteProfile;
+    private JTextField destinationBasePath;
+    private JButton destinationBrowse;
+    private JComboBox<String> destinationFileSystem;
+    private JButton destinationSetConnection;
+    private JButton engineHelpButton;
+    private JTextArea fullLog;
+    private JButton ignoreDestination;
+    private JTextArea ignoreList;
+    private JButton ignoreSource;
+    private JLabel jLabel1;
+    private JLabel jLabel2;
+    private JLabel jLabel3;
+    private JLabel jLabel4;
+    private JLabel jLabel5;
+    private JLabel jLabel6;
+    private JLabel jLabel7;
+    private JLabel jLabel8;
+    private JScrollPane jScrollPane1;
+    private JScrollPane jScrollPane2;
+    private JScrollPane jScrollPane3;
+    private JScrollPane jScrollPane4;
+    private JScrollPane jScrollPane5;
+    private JSeparator jSeparator1;
+    private JSeparator jSeparator2;
+    private JSeparator jSeparator3;
+    private JSeparator jSeparator4;
+    private JTabbedPane jTabbedPane1;
+    private JToggleButton pauseToggle;
+    private JComboBox<String> profilesList;
+    private JProgressBar progress;
+    private JButton saveAsProfile;
+    private JButton saveProfile;
+    private JTextArea scanLog;
+    private JTextField sourceBasePath;
+    private JButton sourceBrowse;
+    private JComboBox<String> sourceFileSystem;
+    private JButton sourceSetConnection;
+    private JButton startButton;
+    private JButton stopButton;
     // End of variables declaration//GEN-END:variables
 
     public void appendLog(String text, boolean scan, boolean add, boolean del) {
@@ -680,21 +718,21 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         sb.append(text);
 
         fullLog.append(sb.toString());
-        fullLog.setCaretPosition(fullLog.getText().length() - 1);
+        fullLog.setCaretPosition(fullLog.getDocument().getLength());
 
         if (scan) {
             scanLog.append(sb.toString());
-            scanLog.setCaretPosition(scanLog.getText().length() - 1);
+            scanLog.setCaretPosition(scanLog.getDocument().getLength());
         }
 
         if (add) {
             addLog.append(sb.toString());
-            addLog.setCaretPosition(addLog.getText().length() - 1);
+            addLog.setCaretPosition(addLog.getDocument().getLength());
         }
 
         if (del) {
             delLog.append(sb.toString());
-            delLog.setCaretPosition(delLog.getText().length() - 1);
+            delLog.setCaretPosition(delLog.getDocument().getLength());
         }
     }
 
@@ -711,21 +749,21 @@ public class Principal extends javax.swing.JFrame implements AddEvent, BackupEve
         appendLog("Backup: " + backupType + "\n", false, false, false);
 
         switch (backupType) {
-        case STARTING:
-            startButton.setEnabled(false);
-            stopButton.setEnabled(true);
-            pauseToggle.setEnabled(true);
-            pauseToggle.setSelected(false);
-            break;
-        case PAUSING:
-        case RESUMING:
-            break;
-        case ABORTING:
-        case COMPLETED:
-            startButton.setEnabled(true);
-            stopButton.setEnabled(false);
-            pauseToggle.setEnabled(false);
-            break;
+            case STARTING:
+                startButton.setEnabled(false);
+                stopButton.setEnabled(true);
+                pauseToggle.setEnabled(true);
+                pauseToggle.setSelected(false);
+                break;
+            case PAUSING:
+            case RESUMING:
+                break;
+            case ABORTING:
+            case COMPLETED:
+                startButton.setEnabled(true);
+                stopButton.setEnabled(false);
+                pauseToggle.setEnabled(false);
+                break;
         }
     }
 
